@@ -26,8 +26,8 @@ Derfor, bindende:
 3. Ingen hard crash ved init-fejl — kontrolleret exit med tydelig besked.
 4. Første milepæl på enheden: "hello pixels" smoke test (én frame via wl_shm/SDL
    software) før gameplay-kode.
-5. Ydelse: 540p–720p intern opløsning, integer-skalering til fuld skærm, 60 fps,
-   under 100 MB RAM.
+5. Ydelse: 540p–720p intern opløsning, heltals-skalering til fuld skærm, 60 fps,
+   RAM under 100 MB (hårdt loft, ikke designmål).
 
 ## Teknologi
 
@@ -56,3 +56,17 @@ Derfor, bindende:
 ## Ikke-mål for v1
 
 Netværk, online multiplayer, konti, reklamer, køb, 3D, GPU-effekter, lyd.
+
+## 12. Svar til strukturstrategien (spørgsmålene i `docs/strukturstrategi.md` §12)
+
+1. **Samleobjekter:** Ja — én slags i v1: små magiske lysblomster (tema natur/magi), ca.
+   hver tredje platform. Hver giver +10 point og en lille partikel-fejring.
+2. **Score:** højde nået i meter + 10 pr. blomst. Highscore viser højeste score.
+3. **Fald under kamerabunden:** runden slutter straks (ingen ekstra liv) → "Faldt af!"
+   → highscore-skærm.
+4. **Mål:** portalen øverst på banen. Berøring → "Mål nået!" → highscore-skærm → titel;
+   samme bane kan spilles igen.
+5. **Baner i v1:** én ("Skovstien"); ingen stigende sværhedsgrad.
+6. **Kamera:** kun opad — låst. Fald under kamerabunden er fejlsituationen.
+7. **Betjening:** én hånd med højre tommelfinger (som i strukturstrategiens §5.1);
+   ingen spejling i v1.
