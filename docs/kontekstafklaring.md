@@ -92,11 +92,13 @@ Afklaret og låst:
 - Alt spiltekst på ortografisk korrekt dansk (se §3).
 - **Lyd og musik udskydes til efter v1** (se også §8).
 
-Åbne spørgsmål (blokerer ikke strukturstrategien, men bør afklares senest ved bygningen
-af v1):
-- Faktisk skærmopløsning på Jolla Phone 2026 (højde × bredde i portræt)?
-- Kun single-player, eller lokal 2-spiller på samme skærm?
-- Asset-stil — se afklaringen nedenfor.
+De resterende åbne spørgsmål er **delegeret til strukturstrategisyntetisatoren** —
+det er den strukturlagets beslutningsret, ikke projektkonceptualisatorens. Ved tvivl
+bruges anbefalingerne i dette dokument som standardvalg:
+- Faktisk skærmopløsning på Jolla Phone 2026 (højde × bredde i portræt) — hvis ukendt:
+  design til dynamisk portræt med 540p–720p intern opløsning (§2, punkt 7).
+- Kun single-player, eller lokal 2-spiller på samme skærm — standardvalg: single-player.
+- Asset-stil — se afklaringen nedenfor (anbefaling: procedurtegnede former).
 
 ### Afklaring: hvad "asset-stil" betyder
 Valget står mellem, hvordan spilobjekter (spiller, platforme, stjerner, forhindringer)
