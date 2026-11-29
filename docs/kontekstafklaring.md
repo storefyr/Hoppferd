@@ -1,5 +1,7 @@
 # Kontekstafklaring v1 — Hoppferd
 
+**Læs først visionen i `docs/vision.md`** — den kommer før denne afklaring.
+
 Dette dokument er afklaringsoutputtet fra kontekstafklaringssyntetisatoren. Det er det
 fundament, som strukturstrategisyntetisatoren og programmelbyggesyntetisatoren skal
 operere på. Hardware-begrænsningerne nedenfor er ikke uforudsete fejl — de er
