@@ -42,9 +42,11 @@ Målplatformens konstaterede virkelighed:
 5. **Tidlig on-device smoke test.** En "hello pixels"-test (én frame via wl_shm/SDL
    software, præsenteret på skærmen) skal køre på den faktiske enhed, før der skrives
    gameplay-kode.
-6. **Input er touch.** Multi-touch via SDL2 events (Wayland-input). Ingen tastatur
-   eller mus antages. Skærmopløsning er ukendt på forhånd: håndter dynamisk resize,
-   antag portrait-orientering som primær.
+6. **Input er touch, og orienteringen er låst til portræt (vertikal).** Multi-touch via
+   SDL2 events (Wayland-input); ingen tastatur eller mus antages. Portræt er en fast
+   strukturel parameter, ikke en antagelse: spillet designes kun til vertikal skærm,
+   landskab/horisontal understøttes ikke i v1. Skærmopløsning er stadig ukendt på
+   forhånd: håndter dynamisk resize inden for portræt.
 7. **Ydelsesramme for software rendering på mobil aarch64-CPU:** intern opløsning
    540p–720p med integer-skalering til fuld skærm; mål 60 fps stabilt; RAM-budget
    under 100 MB.
@@ -63,9 +65,11 @@ Målplatformens konstaterede virkelighed:
 
 - Kerne: løb og hop gennem 2D-baner, saml objekter (stjerner/mønter), undgå simple
   forhindringer, nå målet. **Dobbelt-hop** er signaturmekanikken (titlen: "Hoppferd").
-- Baner: få, hånddesignede, korte — designet til 2–5 minutters sessioner.
-- Styring: virtuelle touch-knapper (venstre/højre + hop), justerbar placering, betjenbar
-  med tommelfingre.
+- Baner: få, hånddesignede, korte — designet til 2–5 minutters sessioner. Banerne
+  scroller **vertikalt** (nedefra og op); kameraet følger spilleren opad. Den vertikale
+  retning er en konsekvens af portræt-parameteren og passer til hop-mekanikken.
+- Styring: virtuelle touch-knapper (venstre/højre + hop) placeret til portræt-format,
+  justerbar placering, betjenbar med tommelfingre.
 - Progress: lokal highscore og bane-progression på enheden.
 
 ## 5. Udviklingskontekst
@@ -84,7 +88,7 @@ Målplatformens konstaterede virkelighed:
 
 (Blokerer ikke strukturstrategien, men bør afklares senest ved bygningen af v1.)
 
-- Faktisk skærmopløsning og orientering på Jolla Phone 2026?
+- Faktisk skærmopløsning på Jolla Phone 2026 (højde × bredde i portræt)?
 - Lyd og musik nødvendig i v1?
 - UI-sprog: dansk, engelsk eller begge?
 - Kun single-player, eller lokal 2-spiller på samme skærm?
