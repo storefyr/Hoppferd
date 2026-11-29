@@ -1,8 +1,9 @@
 # Strukturstrategi — Hoppferd
 
-Læs først `docs/vision.md` og `docs/kontekstafklaring.md`. Dette dokument låser alle
-åbne spørgsmål fra visionen og beskriver en struktur, der kan oversættes direkte til
-C++17 uden yderligere konceptuel afklaring. Kode og kommentarer på engelsk; al
+Læs først `docs/vision.md` og `docs/kontekstafklaring.md`. Dette dokument låser de
+strukturelle spørgsmål fra visionen og beskriver en struktur, der kan oversættes direkte til
+C++17 uden yderligere strukturel afklaring. Indholdsspørgsmål (samleobjekter, score,
+fejlsemantik m.m.) delegeres til kontekstafklaringen via §12. Kode og kommentarer på engelsk; al
 skærmtekst på dansk (samlet i én fil, se §2).
 
 ## 0. Låste beslutninger (afklarer visionens "ikke låst"-punkter)
@@ -10,10 +11,10 @@ skærmtekst på dansk (samlet i én fil, se §2).
 | Spørgsmål | Beslutning |
 |---|---|
 | Banernes retning | **Vertikal opad.** Kameraet følger kun opad. Fald under kamerabunden = runden slut. |
-| Samle-objekter | **Lysblomster** (glødende blomster, magi-tema). Hver giver **+10** point. |
-| Bevægelser ud over hop | **Løb venstre/højre** (altid) + **hop-knap**. Spring-platforme (natur/magi) giver ekstra kraftigt, deterministisk hop. |
-| Mål | En **portal** øverst på banen. Berøring → tilstanden MÅL. |
-| Score | `score = højde nået i meter + 10 × lysblomster`. 1 m = 48 px (referenceopløsning). |
+| Samle-objekter | **Afventer kontekstafklaring** (spørgsmål i §12). Strukturen understøtter vilkårlige samleobjekter som data i `Level`; hvad de er, fastlægges ikke her. |
+| Bevægelser ud over hop | **Løb venstre/højre** + **hop-knap**, placeret til én-hånds tommelfinger-betjening (§5). Spring-platforme giver ekstra kraftigt, deterministisk hop. |
+| Mål | Et mål øverst på banen (portal-grafik). Berøring → tilstanden GOAL. |
+| Score | **Afventer kontekstafklaring** (§12). Udskiftelig score-politik i én funktion (`src/game/score_policy.hpp`). |
 | Indhold i v1 | Én håndskrevet bane ("Skovstien"), ét lokalt highscore (bedste score). |
 
 ## 1. Arkitektur — lagdeling
@@ -59,6 +60,7 @@ src/render/font.hpp/.cpp          indlejret 5×7-pixel-font (A–Z, 0–9, ÆØ�
 src/game/strings.hpp              ALLE danske skærmtekster som constexpr const char* (én sted)
 src/game/types.hpp                Vec2, Rect, enum class PlatformType {Grass, Spring, Moving, Breakable}, konstanter (§8)
 src/game/level.hpp/.cpp           Platform, Collectible, Goal, struct Level, Level build_level_01()
+src/game/score_policy.hpp         compute_score(const World&) — ÉN funktion; indhold afventes af kontekstafklaring (§12)
 src/game/physics.hpp/.cpp         step_player(World&, InputState, ticks) med 2 substeps; kollision
 src/game/world.hpp/.cpp           World: player, level, kamera, score, events; step(tick); culling (§4)
 src/game/states.hpp/.cpp          enum class StateId {Title, Playing, Goal, Highscore}; IState; 4 state-klasser
@@ -110,7 +112,7 @@ struct Platform {
   int   crumble;                 // Breakable: ticks tilbage før den falder (-1 = hel)
   float fallV;                   // Breakable: aktuel faldhastighed når den falder
 };
-struct Collectible { float x, y; bool taken; };   // lysblomst, r = 8·U
+struct Collectible { float x, y; uint32_t kind; bool taken; };  // art/antal afventes af kontekstafklaring (§12)
 struct Goal { float x, y, w, h; };                // portal
 struct Level {
   float worldW;                  // = fb.w; horisontal wrap ved kanter
@@ -142,35 +144,44 @@ Temaet bor i **typen**, ikke i grafikken — grafikken er altid procedural geome
   banens "sti" zig-zagger inden for verdensbredden.
 - Fordeling: ~70 % Grass, ~10 % Spring, ~12 % Moving, ~8 % Breakable. Minst én
   Spring tidligt, så spilleren lærer kadencen.
-- Lysblomster: 12 stk., placeret frit eller over udvalgte platforme.
+- Samleobjekter: ingen i første udgave — først når kontekstafklaringen har svaret (§12). Strukturen (`Collectible`, culling, kollision) er allerede klar.
 - Alle tal i `build_level_01()` som konstanter/tabel — ingen tilfældighed i layoutet.
 
 ### 4.4 Kamera, culling, hukommelse
 
 - Kamera `camY` (nederste synlige world-y). Følg kun opad:
   `camY = max(camY, player.y - 0.55·fbH)`. Ingen nedadrettet follow.
+- **Hvorfor kun opad:** fald under kamerabunden er fejlsituationen — fulgte kameraet
+  med ned, kunne spilleren aldrig falde ud af banen, og der ville ikke findes nogen
+  måde at tabe på. Hvis kontekstafklaringen alligevel ønsker nedad-følgning, skal
+  fejlsituationen defineres særskilt (spørgsmål 6 i §12).
 - Død: `player.y < camY - 60·U` → event `Fell`.
 - Culling: ved render og kollision medtages kun enheder med
   `y ∈ [camY - 100·U, camY + fbH + 100·U]`. Platforme under `camY - 150·U`
   fjernes ( frigiv hukommelse; listen er lille alligevel).
-- RAM: framebuffer ≤ 720×1280×4 B ≈ 3,7 MB; entiteter få hundrede → langt under 100 MB.
+- RAM: framebuffer ~4 MB + få MB entiteter — men RAM er ikke en binding her, se §9.
 
 ## 5. Input-pipeline — touch til bevægelse ("tilgivende")
 
 Tre lag: `IPlatform` (rå hændelser) → `InputMapper` (zoner + multi-touch) → `InputState`
 (forbrugt én gang pr. tick af fysikken).
 
-### 5.1 Touch-zoner (fraktioner af framebuffer, portræt)
+### 5.1 Touch-zoner (fraktioner af framebuffer, portræt) — én-hånds layout
+
+Spillet skal kunne spilles med **Jolla Phone 2026 i én hånd og tommelfingeren på
+skærmen**. Alle tre zoner ligger derfor inden for tommelfingerens naturlige bue
+nederst til højre (højre hånd holder telefonen; venstre side af skærmen er fri til HUD):
 
 ```
-LEFT : x 0.05–0.30, y 0.76–0.96
-RIGHT: x 0.34–0.59, y 0.76–0.96
-HOP  : x 0.68–0.95, y 0.72–0.97
+HOP  : x 0.74–0.96, y 0.70–0.97   (størst — hyppigst brugt)
+LEFT : x 0.36–0.54, y 0.80–0.97
+RIGHT: x 0.56–0.74, y 0.80–0.97
 ```
 
-Hver finger (fingerId) tildeles den zone, den lander i, ved `down`; tilstanden
-frigøres ved `up`. Flere fingre samtidigt understøttes (LEFT+HOP samtidig).
-Zonerne tegnes som runde knapper nederst på skærmen under PLAYING.
+- Zonerne tegnes som store runde knapper (mindst 56·U i diameter) nederst på skærmen under PLAYING.
+- Hver finger (fingerId) tildeles den zone, den lander i, ved `down`; tilstanden frigøres ved `up`. Flere fingre samtidigt understøttes (LEFT+HOP samtidig).
+- På Titel/Mål/Highscore accepteres tryk **hvor som helst** på skærmen (stort mål, tommelfinger-venligt).
+- Spejling til venstrehåndet betjening er udelukkende en ændring i zonetabellen (ikke i v1, medmindre kontekstafklaringen ønsker det — spørgsmål 7 i §12).
 
 ### 5.2 InputState og kant-detektion
 
@@ -219,7 +230,7 @@ struct IState {
 |---|---|---|
 | Title | tap eller hop | Playing (ny World, score = 0) |
 | Playing | mål-portalen berørt | Goal |
-| Playing | spiller falder under kamera | Highscore (banner "Faldt af!") |
+| Playing | spiller falder under kamera (fejlsemantik afventer spørgsmål 3 i §12) | Highscore (banner "Faldt af!") |
 | Goal | tap/hop efter ≥ 30 ticks | Highscore (banner "Mål nået!") |
 | Highscore | tap/hop | Title |
 | (alle) | quit-event fra platform | app exit 0 |
@@ -227,7 +238,7 @@ struct IState {
 ### 6.2 Tilstande
 
 - **Title:** titel "Hoppferd", undertekst "Tryk for at starte", rekord hvis den findes.
-- **Playing:** kører `World::step` pr. tick; HUD: score øverst venstre, lysblomst-antal øverst højre; touch-knapper tegnes.
+- **Playing:** kører `World::step` pr. tick; HUD: score øverst venstre (hvad der tælles, afventer §12); touch-knapper tegnes.
 - **Goal:** frosset world bag en portal-banner "Mål nået!" + score.
 - **Highscore:** viser ny score og rekord ("Rekord: N"); gemmer nyt rekord ved `enter`
   hvis score > gammel rekord.
@@ -254,10 +265,10 @@ struct IState {
 - **Palette (varme jordfarver):** himmel gradient `#f7d9a8 → #e8a06a`; fjern-baggrund
   silhuetter i `#b0764a` / `#8a5a3b` (2 parallax-lag, sinus-bakker, seedet pr. bane);
   Grass `#6b8e4e` kant `#4c6b38`; Spring `#c86bd8`; Moving `#8b5a2b`; Breakable `#c9a86a`;
-  spiller varm orange `#e07b39`; lysblomst glød `#ffd94a`; portal `#9b59d0` med glow;
+  spiller varm orange `#e07b39`; samleobjekt-glød `#ffd94a` (hvis kontekstafklaringen definerer nogen); portal `#9b59d0` med glow;
   HUD/tekst mørk brun `#3a2a1a`.
 - **Tegne-rækkefølge pr. frame:** himmelgradient → parallax lag 1 → lag 2 → platforme
-  (cullet) → lysblomster → portal → spiller → partikler → HUD → touch-knapper → tilstands-overlay.
+  (cullet) → samleobjekter (hvis kontekstafklaringen definerer nogen) → portal → spiller → partikler → HUD → touch-knapper → tilstands-overlay.
 - **Partikler:** kun kosmetiske (landing, pluk, mål), max 64 samtidige, seedet RNG —
   aldrig i simuleringslogikken.
 
@@ -283,19 +294,21 @@ struct IState {
 | PLAYER_W / PLAYER_H | 30·U / 38·U | spillerstørrelse |
 | PX_PER_M | 48 | score-enhed |
 | DEATH_MARGIN | 60·U under camY | død |
-| FLOWER_R | 8·U, FLOWER_SCORE | 10 | samleobjekt |
+| Samleobjekt-konstanter | — | afventes af kontekstafklaring (§12) |
 | BREAKABLE_DELAY | 8 ticks | før breakable falder |
 | GOAL_Y (bane 1) | ≈ 3600·U | portalen |
 | INTERNAL_H_MIN/MAX | 540 / 720 | intern opløsning |
 
 ## 9. Ydelse og RAM
 
-- Mål: 60 fps ved 540–720p software-rendering. Budget pr. frame: sim < 1 ms
-  (få hundrede AABB-tjek kun i kameravinduet), tegning < 8 ms (få tusinde fylde
-  pixels-overtræk; parallax pre-beregnes pr. resize som to linje-arrays).
-- Enkelttrådet; ingen allokering i render-loop (partikler i fast pool, strenge i HUD
-  formateres til en lille ringbuffer af char).
-- RAM < 100 MB: framebuffer ~3,7 MB + entiteter + font — med bred margin.
+- **RAM er ikke en binding på denne enhed.** Kontekstafklaringens "< 100 MB" læses som en
+  øvre grænse, ikke et designmål: framebufferen (~4 MB ved 720p) dominerer, resten er få MB.
+  Derfor skrives helt almindelig, læsbar C++ — `std::vector`, `std::string`, allokering
+  hvor det er naturligt. Ingen pools, ringbuffere eller "ingen allokering i loop"-regler.
+- Mål: 60 fps ved 540–720p software-rendering. Praktisk budget pr. frame: sim < 1 ms
+  (få hundrede AABB-tjek kun i kameravinduet), tegning < 8 ms (parallax pre-beregnes
+  pr. resize som to linje-arrays).
+- Enkelttrådet.
 
 ## 10. Sporbarhed til succeskriterier
 
@@ -311,3 +324,23 @@ struct IState {
 - Præsentation er udskiftelig (`IPlatform`) og tilstandsmaskinen er pr. spiller —
   ingen global tilstand i spillogik.
 - v1 bygger ingen af delene; strukturen lægger ikke noget i vejen.
+
+## 12. Besked til kontekstafklaringssyntetisatoren
+
+*Videresendes af orkestratoren. Strukturen er bygget, så svarene kan indsættes uden
+arkitekturændring: samleobjekter som data i `Level`, score som én funktion i
+`score_policy.hpp`, fejlsemantik som ét event i `World::step`.*
+
+1. **Samleobjekter:** Skal der være objekter på banerne, der samles? Hvilke (udseende,
+   inden for temaet natur/magi), hvor mange pr. bane — og hvad sker der, når de samles?
+2. **Score:** Hvad tæller som score — kun højde nået, eller også noget andet (f.eks.
+   samleobjekter)? Hvad skal highscore vise?
+3. **Fald:** Hvad sker der, når spilleren falder under kamerabunden — slut på runden
+   med det samme, eller ekstra liv/forsøg?
+4. **Mål:** Hvad er målet præcist (nå toppen af banen / portalen?), og hvad sker der
+   bagefter — samme bane igen, en ny bane, eller er spillet slut?
+5. **Baner i v1:** Én bane eller flere? Stigende sværhedsgrad?
+6. **Kamera:** Må kameraet nogensinde følge nedad (så fald ikke automatisk ender
+   runden), eller kun opad som foreslået i §4.4?
+7. **Betjening:** Skal spillet kunne spilles i én hånd med tommelfingeren — og hvilken
+   hånd (layoutet i §5.1 antager højre hånd; spejling for venstre hånd er mulig)?
