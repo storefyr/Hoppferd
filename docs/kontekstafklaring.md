@@ -11,7 +11,9 @@ strukturelle parametre, der er indlejret i alle efterfølgende beslutninger.
 
 - Arbejdstitel: **Hoppferd** — familievenligt 2D-platformspil.
 - Eneste mål-enhed: **Jolla Phone 2026**. Ingen server, intet netværk, intet krav om
-  internet. Al progression og highscore er lokal på enheden.
+  internet i v1. Al progression og highscore er lokal på enheden. (En senere
+  2-spiller-udgave over netværk mellem to enheder er en ønsket fremtidig mulighed —
+  se `docs/vision.md`.)
 - "Familievenligt": ikke-voldeligt indhold, få og tydelige regler, korte sessioner
   (2–5 min), ingen reklamer, ingen køb i app, ingen konto.
 - Licens: GPLv3 (se `LICENSE`). Alle anvendte komponenter skal være GPLv3-kompatible.
@@ -66,8 +68,9 @@ Målplatformens konstaterede virkelighed:
 
 ## 4. Spilkoncept-kontekst
 
-- Kerne: løb og hop gennem 2D-baner, saml objekter (stjerner/mønter), undgå simple
-  forhindringer, nå målet. **Dobbelt-hop** er signaturmekanikken (titlen: "Hoppferd").
+- Kerne: løb og hop gennem vertikale 2D-baner og nå målet øverst. Visionen låser ikke,
+  hvilke objekter der samles (ikke nødvendigvis stjerner), eller at dobbelt-hop bærer
+  spillet — det afklares af strukturstrategisyntetisatoren.
 - Baner: få, hånddesignede, korte — designet til 2–5 minutters sessioner. Banerne
   scroller **vertikalt** (nedefra og op); kameraet følger spilleren opad. Den vertikale
   retning er en konsekvens af portræt-parameteren og passer til hop-mekanikken.
@@ -99,7 +102,9 @@ det er den strukturlagets beslutningsret, ikke projektkonceptualisatorens. Ved t
 bruges anbefalingerne i dette dokument som standardvalg:
 - Faktisk skærmopløsning på Jolla Phone 2026 (højde × bredde i portræt) — hvis ukendt:
   design til dynamisk portræt med 540p–720p intern opløsning (§2, punkt 7).
-- Kun single-player, eller lokal 2-spiller på samme skærm — standardvalg: single-player.
+- v1 er single-player og offline — standardvalg: single-player. Arkitekturen må ikke
+  udelukke en senere 2-spiller-udgave, hvor to enheder kobler sammen over netværk
+  (ønsket fremtidig mulighed, se `docs/vision.md`).
 - Asset-stil — se afklaringen nedenfor (anbefaling: procedurtegnede former).
 
 ### Afklaring: hvad "asset-stil" betyder
@@ -115,10 +120,11 @@ visuelt repræsenteres:
 **Anbefaling:** procedurtegnede geometriske former. Under software rendering på mobil
 CPU er det den billigste vej, der undgår eksterne asset-filer og deres licens-håndtering,
 og som skalerer rent ved integer-skalering. Kan senere suppleres med små indlejrede
-sprites, hvis det ønskes.
+sprites, hvis det ønskes. Farvepaletten er varm — gerne jordfarver (se `docs/vision.md`).
 
 ## 8. Ikke-mål for v1
 
 Online multiplayer, konti, reklamer, køb i app, 3D-grafik, GPU-baserede effekter,
 tunge partikel-/skyggesystemer, eksternt achievements-backend, netværkskommunikation
-af nogen art, **lyd og musik**.
+i v1 (en senere 2-enheders netværks-2-spiller er dog en ønsket mulighed, ikke et
+permanent ikke-mål), **lyd og musik**.
