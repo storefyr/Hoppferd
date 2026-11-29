@@ -9,8 +9,8 @@ Læs først `docs/vision.md`.
 - Portræt (vertikal) er låst; landskab understøttes ikke i v1. Input er touch.
   Skærmopløsning ukendt: håndter dynamisk resize inden for portræt.
 - Alt spiltekst på ortografisk korrekt dansk. Ingen lyd i v1.
-- Senere 2-spiller over netværk mellem to enheder er ønsket — arkitekturen må ikke
-  udelukke det.
+- Senere fler-spiller via netværk er ønsket: én spiller pr. telefon, koblet til en anden
+  telefon — ikke lokal 2-spiller på samme skærm. Arkitekturen må ikke udelukke det.
 
 ## Hardware-begrænsninger (strukturelle parametre)
 

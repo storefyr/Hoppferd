@@ -11,7 +11,8 @@ legende med få regler; varme farver (gerne jordfarver), tydelige former, dansk 
 **Ikke låst af visionen** (afklares i strukturfasen): banernes retning, hvilke objekter
 der samles, hvilke bevægelser ud over hop der findes.
 
-**Fremtidig mulighed:** 2-spiller, hvor to enheder kobler sammen over netværk. v1 er
+**Fremtidig mulighed:** fler-spiller via netværk — én spiller pr. telefon, der kobler
+til en anden spiller på en anden telefon. Ingen lokal 2-spiller på samme skærm. v1 er
 offline, men arkitekturen må ikke udelukke det.
 
 **Målplatform:** Jolla Phone 2026 — portræt, touch, offline. Hardware-detaljer:
