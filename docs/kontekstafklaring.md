@@ -59,7 +59,8 @@ Målplatformens konstaterede virkelighed:
   enheden). Packaging som **RPM** til Sailfish OS.
 - Afhængigheder: **SDL2** alene (Wayland video, software renderer, touch events).
   Undgå alle SDL/EGL/GL-kodeveje. Ingen asset-biblioteker før der er et konkret behov.
-- Kodesprog: engelsk. UI-sprog: dansk (åbent spørgsmål, se §7).
+- Kodesprog: engelsk. **Alt tekst i spillet er låst til ortografisk korrekt dansk**
+  (UI, knapper, beskeder, banenavne) — en strukturel parameter, ikke et valg.
 
 ## 4. Spilkoncept-kontekst
 
@@ -84,18 +85,36 @@ Målplatformens konstaterede virkelighed:
 2. Stabil 60 fps software-renderet gameplay med touch-styring.
 3. Installerbar RPM; mindst én komplet bane kan gennemføres fra start til mål.
 
-## 7. Åbne spørgsmål til projektkonceptualisatoren
+## 7. Afklaringsstatus fra projektkonceptualisatoren
 
-(Blokerer ikke strukturstrategien, men bør afklares senest ved bygningen af v1.)
+Afklaret og låst:
+- Portræt/vertikal orientering (se §2, punkt 6).
+- Alt spiltekst på ortografisk korrekt dansk (se §3).
+- **Lyd og musik udskydes til efter v1** (se også §8).
 
+Åbne spørgsmål (blokerer ikke strukturstrategien, men bør afklares senest ved bygningen
+af v1):
 - Faktisk skærmopløsning på Jolla Phone 2026 (højde × bredde i portræt)?
-- Lyd og musik nødvendig i v1?
-- UI-sprog: dansk, engelsk eller begge?
 - Kun single-player, eller lokal 2-spiller på samme skærm?
-- Asset-stil: pixelart eller simple geometriske/vektorformer?
+- Asset-stil — se afklaringen nedenfor.
+
+### Afklaring: hvad "asset-stil" betyder
+Valget står mellem, hvordan spilobjekter (spiller, platforme, stjerner, forhindringer)
+visuelt repræsenteres:
+- **Pixelart:** bitmap-sprites, gemt som eksterne filer (f.eks. PNG) og kopieret til
+  framebufferet — kræver asset-filer og en indlæser, men giver "håndtegnet" udtryk.
+- **Procedurtegnede former:** rektangler, cirkler, polygoner tegnet direkte i kode ved
+  hver frame — ingen eksterne filer.
+- **Vektorbaseret:** former beskrevet matematisk og rasteriseret — mest fleksibelt, men
+  dyrest under software rendering.
+
+**Anbefaling:** procedurtegnede geometriske former. Under software rendering på mobil
+CPU er det den billigste vej, der undgår eksterne asset-filer og deres licens-håndtering,
+og som skalerer rent ved integer-skalering. Kan senere suppleres med små indlejrede
+sprites, hvis det ønskes.
 
 ## 8. Ikke-mål for v1
 
 Online multiplayer, konti, reklamer, køb i app, 3D-grafik, GPU-baserede effekter,
 tunge partikel-/skyggesystemer, eksternt achievements-backend, netværkskommunikation
-af nogen art.
+af nogen art, **lyd og musik**.
