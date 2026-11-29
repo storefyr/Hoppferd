@@ -25,9 +25,15 @@ ingen reklamer, ingen internet — kun spillet og dem, der spiller det.
 
 ## Den bærende idé
 
-Et vertikalt eventyr op ad skærmen: hop fra platform til platform og find målet øverst.
-Hvilke objekter der skal samles, og hvilke bevægelser ud over det almindelige hop der
-skal findes, er **ikke låst af visionen** — det afklares i strukturfasen.
+Et eventyr på en telefon i portræt: hop gennem baner og nå målet. Hvilken retning
+banerne går (kun opad, eller fri bevægelse), hvilke objekter der skal samles, og hvilke
+bevægelser ud over det almindelige hop der skal findes, er **ikke låst af visionen** —
+det afklares i strukturfasen.
+
+## Tema
+
+Spillet må gerne indeholde **natur og magi** — en levende verden med planter, vejr og
+lys, hvor små magiske ting kan ske.
 
 ## Succes føles som
 

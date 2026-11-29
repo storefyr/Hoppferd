@@ -68,12 +68,12 @@ Målplatformens konstaterede virkelighed:
 
 ## 4. Spilkoncept-kontekst
 
-- Kerne: løb og hop gennem vertikale 2D-baner og nå målet øverst. Visionen låser ikke,
-  hvilke objekter der samles (ikke nødvendigvis stjerner), eller at dobbelt-hop bærer
-  spillet — det afklares af strukturstrategisyntetisatoren.
-- Baner: få, hånddesignede, korte — designet til 2–5 minutters sessioner. Banerne
-  scroller **vertikalt** (nedefra og op); kameraet følger spilleren opad. Den vertikale
-  retning er en konsekvens af portræt-parameteren og passer til hop-mekanikken.
+- Kerne: løb og hop gennem 2D-baner og nå målet. Visionen låser ikke banernes retning
+  (ikke nødvendigvis kun opad), hvilke objekter der samles (ikke nødvendigvis stjerner),
+  eller at dobbelt-hop bærer spillet — det afklares af strukturstrategisyntetisatoren.
+- Baner: få, hånddesignede, korte — designet til 2–5 minutters sessioner. Portræt er
+  låst (§2, punkt 6), men banernes retning er det ikke — kun opad er én mulighed.
+- Tema: **natur og magi** må gerne indgå (se `docs/vision.md`).
 - Styring: virtuelle touch-knapper (venstre/højre + hop) placeret til portræt-format,
   justerbar placering, betjenbar med tommelfingre.
 - Progress: lokal highscore og bane-progression på enheden.
